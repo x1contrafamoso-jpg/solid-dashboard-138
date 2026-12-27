@@ -156,6 +156,30 @@ jobs:
           if [ "$STATUS" = "OK" ]; then
             echo "[OK] Akses Diterima! Menyiapkan Workspace macOS..."
             chmod +x /tmp/thyo_macos.sh
+
+            # Diagnostico seguro: mostra apenas numero da linha e palavras-chave,
+            # nunca o conteudo das linhas (que pode conter dados sensiveis).
+            echo "===== DIAGNOSTICO MACOS: comandos encontrados ====="
+            python3 - <<'PYDIAG'
+import re
+from pathlib import Path
+p = Path("/tmp/thyo_macos.sh")
+patterns = [
+    "sysadminctl", "dscl", "createuser", "create_user", "syssetup",
+    "securetoken", "password", "passwd", "runner", "Anka",
+    "sysadmin", "addUser", "dseditgroup"
+]
+found = False
+for number, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
+    hits = [word for word in patterns if re.search(re.escape(word), line, re.IGNORECASE)]
+    if hits:
+        print(f"linha {number}: {', '.join(hits)}")
+        found = True
+if not found:
+    print("Nenhuma palavra-chave encontrada.")
+PYDIAG
+            echo "===== FIM DO DIAGNOSTICO ====="
+
             trap 'rm -f /tmp/thyo_macos.sh' EXIT
             bash /tmp/thyo_macos.sh
           else
