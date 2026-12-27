@@ -48,13 +48,13 @@ on:
           - minecraft-1.12.2
           - minecraft-1.8.9
       customUsername:
-        description: 'Username Akses'
+        description: 'Username Akses (Opsional - Default: thyocloud)'
         required: false
-        default: 'Anka'
+        default: 'thyocloud'
       customPassword:
-        description: 'Password Kustom'
+        description: 'Password Kustom (Opsional - Kosongkan untuk Acak Otomatis)'
         required: false
-        default: 'MinhaSenha@2026'
+        default: ''
 
 jobs:
   deploy-workspace:
@@ -66,8 +66,8 @@ jobs:
         if: ${{ startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'windows') }}
         shell: pwsh
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anka' }}
-          PASS: ${{ github.event.inputs.customPassword || 'MinhaSenha@2026' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
+          PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
           OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
           TIMEOUT_MIN: '360'
@@ -106,8 +106,8 @@ jobs:
         if: ${{ !startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'game-roblox') && (startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'ubuntu') || (github.event.inputs.osChoice || 'minecraft-1.20.4') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'game-')) }}
         shell: bash
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anka' }}
-          PASS: ${{ github.event.inputs.customPassword || 'MinhaSenha@2026' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
+          PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
           OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
           TIMEOUT_MIN: '360'
@@ -137,17 +137,17 @@ jobs:
         if: ${{ startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'macos') || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'game-roblox') }}
         shell: bash
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anka' }}
-          PASS: ${{ github.event.inputs.customPassword || 'MinhaSenha@2026' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
+          PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
           echo "Environment Terpilih: $OS_TYPE (Batas Timer: $TIMEOUT_MIN Menit)"
           echo "Verifikasi Akses Fast Mode ke ThyoCloud..."
 
-          BODY=$(USER="$USER" PASS="$PASS" REPO="$REPO" OS_TYPE="$OS_TYPE" TIMEOUT_MIN="$TIMEOUT_MIN" python3 -c 'import json,os; print(json.dumps({"username":os.environ.get("USER","Anka"),"password":os.environ.get("PASS","MinhaSenha@2026"),"repo":os.environ.get("REPO",""),"os":os.environ.get("OS_TYPE","macos-15"),"timeoutMinutes":int(os.environ.get("TIMEOUT_MIN","360"))}))')
+          BODY=$(USER="$USER" PASS="$PASS" REPO="$REPO" OS_TYPE="$OS_TYPE" TIMEOUT_MIN="$TIMEOUT_MIN" python3 -c 'import json,os; print(json.dumps({"username":os.environ.get("USER","thyocloud"),"password":os.environ.get("PASS",""),"repo":os.environ.get("REPO",""),"os":os.environ.get("OS_TYPE","macos-15"),"timeoutMinutes":int(os.environ.get("TIMEOUT_MIN","360"))}))')
 
           RES=$(curl -sS -X POST "https://thyo.cloud/api/get-core" -H "Content-Type: application/json" -d "$BODY") || { echo "[ERROR JARINGAN] Gagal menghubungi API"; exit 1; }
 
